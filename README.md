@@ -2,7 +2,7 @@
 
 # Harish S · Developer Studio
 
-<img src="./assets/studio.svg" alt="Harish's pixel developer workspace with public GitHub activity and project languages" width="100%">
+<img src="./assets/studio.svg" alt="Harish’s rotating developer studio with public GitHub activity and project languages" width="100%">
 
 **Full-Stack Development · UI/UX Design · IT Student**
 
@@ -27,5 +27,5 @@ B.Tech Information Technology student at Karpagam Institute of Technology (2028)
 | [BriefReady](https://github.com/Vickyy-Ft/briefready) | Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment. |
 | [Portfolio website ↗](https://harishsuresh121-dot.github.io/portfolio-/) · [Source](https://github.com/harishsuresh121-dot/portfolio-) | Personal portfolio, project case studies, technical skills and education. |
 
-<sub>Pixel studio • The room reflects the last successful public GitHub refresh. The bookshelf represents primary languages of public project repositories. The monitor shows recent public pushes (excluding this profile repository). GitHub Actions refreshes the graphic approximately hourly; private activity is not shown.</sub>
+<sub>Developer Studio • Eight animated UI layouts and eleven color palettes rotate approximately hourly via GitHub Actions. The graphic uses actual public repository, language, follower and recent push data; private activity is not shown. Layout and color may change even when the underlying statistics remain unchanged.</sub>
 
