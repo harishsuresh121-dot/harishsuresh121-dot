@@ -57,12 +57,41 @@ def render(data, now):
     lang=Counter(r["language"] for r in repos if r.get("language"))
     night=now.hour<6 or now.hour>=18
     s.append('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img"><title>Harish S | Developer Studio</title><desc>Pixel-style workspace with local time, public GitHub project languages and recent public push activity.</desc>')
+    s.append("""<defs>
+      <clipPath id="sky"><rect x="75" y="147" width="196" height="152"/></clipPath>
+      <clipPath id="screen"><rect x="337" y="203" width="332" height="110"/></clipPath>
+      <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5de8c4" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#5de8c4" stop-opacity=".13"/>
+        <stop offset="1" stop-color="#5de8c4" stop-opacity="0"/>
+      </linearGradient>
+    </defs><style><![CDATA[
+    .cursor { animation: blink 1.4s step-end infinite; }
+    .cloud { animation: drift 16s linear infinite; }
+    .cloud2 { animation: drift 23s linear infinite -9s; }
+    .star { animation: glow 3.6s ease-in-out infinite; }
+    .scan { animation: scan 5s linear infinite; }
+    .steam { animation: steam 3.2s ease-out infinite; }
+    .robot { animation: hover 3.8s ease-in-out infinite; }
+    .eye { animation: eyes 5s step-end infinite; }
+    .led { animation: glow 2.8s ease-in-out infinite; }
+    .bar { animation: glow 2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    @keyframes drift { from{transform:translateX(-85px)} to{transform:translateX(200px)} }
+    @keyframes glow { 0%,100%{opacity:.48} 50%{opacity:1} }
+    @keyframes scan { from{transform:translateY(-25px)} to{transform:translateY(112px)} }
+    @keyframes steam { 0%{transform:translateY(0);opacity:0} 20%{opacity:.7} 100%{transform:translateY(-28px);opacity:0} }
+    @keyframes hover { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+    @keyframes eyes { 0%,44%,50%,100%{opacity:1} 45%,49%{opacity:.12} }
+    @media(prefers-reduced-motion:reduce){.cursor,.cloud,.cloud2,.star,.scan,.steam,.robot,.eye,.led,.bar{animation:none!important}}
+    ]]></style>""")
     rect(0,0,1000,610,"#0b1220",rx=18)
     rect(18,18,964,574,"#131e30","#30485e",2,12)
     # Header
     rect(36,37,8,48,"#5de8c4")
     tx(58,65,"HARISH S",30,"#f3faff",700)
     tx(60,87,"FULL-STACK DEVELOPER  /  UI & UX",14,"#a6bbd4",700)
+    s.append('<circle class="led" cx="802" cy="53" r="4" fill="#5de8c4"/>')
     tx(958,58,"DEVELOPER STUDIO",14,"#5de8c4",700,"end")
     tx(958,80,"COIMBATORE, IN",13,"#a6bbd4",400,"end")
     # Room architecture
@@ -80,11 +109,14 @@ def render(data, now):
     if night:
         rect(217,164,23,23,"#f6e4a4");rect(225,160,17,16,"#182944")
         for x,y in [(91,160),(125,175),(156,154),(182,187),(249,194),(111,196)]:
-            rect(x,y,3,3,"#c9dafa")
+            s.append(f'<rect class="star" style="animation-delay:-{(x%7)/2}s" x="{x}" y="{y}" width="3" height="3" fill="#c9dafa"/>')
     else:
         rect(218,160,26,26,"#ffe4a3")
+        s.append('<g clip-path="url(#sky)"><g class="cloud">')
         rect(92,166,44,5,"#d1e9f4");rect(101,161,24,5,"#d1e9f4")
-        rect(158,180,35,5,"#cce6f0")
+        s.append('</g><g class="cloud2">')
+        rect(158,180,35,5,"#cce6f0");rect(166,175,19,5,"#cce6f0")
+        s.append('</g></g>')
     poly("75,259 115,213 151,244 183,207 225,249 271,217 271,299 75,299","#294f6c")
     poly("75,279 129,247 171,274 209,242 271,277 271,299 75,299","#365f72")
     for x,w,h in [(81,18,31),(105,24,47),(135,16,27),(157,25,52),(188,19,37),(213,24,43),(243,21,30)]:
@@ -143,20 +175,40 @@ def render(data, now):
             tx(658,242+i*19,date,12,"#8baec3",400,"end")
     else:
         tx(348,245,"No recent public pushes" if data["live"] else "Awaiting first GitHub sync",13,"#a6bbd4")
-    rect(348,294,7,11,"#5de8c4")
+    # Terminal scan, a blinking cursor and a gentle animated signal indicator
+    s.append('<g clip-path="url(#screen)"><rect class="scan" x="337" y="203" width="332" height="19" fill="url(#scan)"/></g>')
+    s.append('<rect class="cursor" x="348" y="294" width="7" height="11" fill="#5de8c4"/>')
+    for i in range(6):
+        s.append(f'<rect class="bar" style="animation-delay:{i*.18}s" x="{619+i*6}" y="{303-i*2}" width="4" height="{4+i*2}" fill="#5de8c4"/>')
     rect(479,328,47,11,"#405a71");rect(463,340,80,6,"#405a71")
     # Keyboard, cup, mouse
     rect(432,350,137,7,"#d3e2eb");rect(444,352,110,2,"#7e99a9")
     rect(581,346,22,8,"#9fb8c4")
+    for i in range(3):
+        x=639+i*6
+        s.append(f'<path class="steam" style="animation-delay:-{i*.9}s" d="M{x} 320 q-5 -6 0 -10 q5 -6 0 -10" stroke="#c0e5e9" stroke-width="2" fill="none" opacity=".6"/>')
     rect(635,324,24,23,"#80a8be");rect(658,329,8,11,"#80a8be");rect(640,321,14,3,"#b7d5df")
     # Desk PC tower
     rect(600,378,50,47,"#101f31","#304b60",2)
-    rect(608,384,34,4,"#385a74");rect(608,391,34,4,"#385a74");rect(610,405,8,8,"#5de8c4")
+    rect(608,384,34,4,"#385a74");rect(608,391,34,4,"#385a74");s.append('<rect class="led" x="610" y="405" width="8" height="8" fill="#5de8c4"/>')
     # Plant in front of window and floor
     rect(86,385,49,39,"#986862","#15263b",2)
     rect(107,369,8,17,"#408c6c")
     rect(91,369,22,8,"#5ecb9a");rect(112,358,24,10,"#8ae5ab")
     rect(82,375,27,7,"#479d7e");rect(114,371,26,8,"#69bd93")
+    # A tiny animated pixel robot companion, hovering above the floor.
+    s.append('<ellipse cx="827" cy="422" rx="32" ry="4" fill="#0e1c2d" opacity=".8"/>')
+    s.append('<g class="robot">')
+    rect(824,353,5,9,"#829db4")
+    s.append('<rect class="led" x="820" y="348" width="13" height="7" fill="#5de8c4"/>')
+    rect(805,362,44,30,"#a9c1d0","#101c2c",3,3)
+    rect(811,368,32,17,"#14283a")
+    s.append('<g class="eye"><rect x="817" y="374" width="5" height="6" fill="#5de8c4"/><rect x="832" y="374" width="5" height="6" fill="#5de8c4"/></g>')
+    rect(812,391,30,18,"#7b9caf","#101c2c",2,3)
+    rect(802,394,8,13,"#69899c");rect(844,394,8,13,"#69899c")
+    s.append('<rect class="led" x="822" y="397" width="10" height="5" fill="#5de8c4"/>')
+    rect(816,409,8,5,"#52d8b3");rect(831,409,8,5,"#52d8b3")
+    s.append('</g>')
     # Three compact profile cards
     for x in [36,350,664]:
         rect(x,449,300,94,"#17283c","#30485e",2,8)
@@ -188,4 +240,3 @@ def main():
 
 if __name__=="__main__":
     main()
-
