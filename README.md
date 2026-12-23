@@ -23,7 +23,7 @@ B.Tech Information Technology student at Karpagam Institute of Technology (2028)
 
 | Project | What it does |
 | :-- | :-- |
-| [CareerConnect](https://github.com/harishsuresh121-dot/careerconnect) · [Live demo](https://careerconnect-networking.vercel.app/) | Professional networking with feed, jobs and messaging. Node.js, Express, Supabase. |
+| [CareerConnect](https://github.com/harishsuresh121-dot/careerconnect) | Professional networking with feed, jobs and messaging. Node.js, Express, Supabase. |
 | [BriefReady](https://github.com/Vickyy-Ft/briefready) | Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment. |
 | [Portfolio](https://github.com/harishsuresh121-dot/portfolio-) | Personal portfolio and project showcase. |
 
