@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import Counter
 from html import escape
 import argparse, json, os, urllib.request
+import colorsys, random, re
 
 ROOT = Path(__file__).resolve().parents[1]
 USER = "harishsuresh121-dot"
@@ -40,7 +41,55 @@ def live_data():
 def seed_data():
     return {"repos":[{"name":"careerconnect","language":"JavaScript"},{"name":"portfolio-","language":"HTML"}],"followers":1,"pushes":[],"live":False}
 
+# Original pixel room, re-styled for each local hour. All data remains real.
+THEMES = [
+    ("MIDNIGHT", 0.60, "#5de8c4"),
+    ("JADE", 0.43, "#a5ef9b"),
+    ("COBALT", 0.64, "#89c8ff"),
+    ("LAVENDER", 0.76, "#d7b5ff"),
+    ("EMBER", 0.035, "#ffc08b"),
+    ("ARCTIC", 0.53, "#a5f4ff"),
+    ("SANDSTONE", 0.11, "#f4d78a"),
+    ("ROSEWOOD", 0.93, "#ffa7cf"),
+    ("DEEP SEA", 0.49, "#8df1d9"),
+    ("GRAPE", 0.81, "#efb3ff"),
+    ("GOLDEN HOUR", 0.075, "#ffe5a2"),
+]
+MOTTOS = [
+    "BUILD  ·  LEARN  ·  SHIP", "DESIGN WITH PURPOSE",
+    "SHIP SMALL  ·  THINK BIG", "MAKE IT SIMPLE",
+    "CODE  ·  CREATE  ·  REPEAT", "STAY CURIOUS",
+    "FROM IDEA TO IMPACT", "LEARN SOMETHING NEW",
+    "PROGRESS OVER PERFECTION",
+]
+
+def hourly_style(now):
+    stamp = now.toordinal()*24 + now.hour
+    rng = random.Random(stamp)
+    name, hue, accent = THEMES[stamp % len(THEMES)]
+    return name, hue, accent, rng, MOTTOS[stamp % len(MOTTOS)]
+
+def recolor(svg, hue, accent):
+    # Shift the room's cool dark surfaces while retaining language-specific
+    # colors, legible light text, warm wood, sky and window highlights.
+    preserved = set(LANG_COLORS.values())
+    def color(match):
+        raw = match.group(0)
+        if raw in ("#5de8c4", "#52d8b3"):
+            return accent
+        if raw in preserved:
+            return raw
+        rgb = tuple(int(raw[i:i+2],16)/255 for i in (1,3,5))
+        h, sat, v = colorsys.rgb_to_hsv(*rgb)
+        if .48 <= h <= .69 and .15 <= sat and v <= .66:
+            shifted = (hue + (h-.59)*.46) % 1.0
+            rgb2 = colorsys.hsv_to_rgb(shifted, min(.63,sat), v)
+            return "#" + "".join(f"{round(c*255):02x}" for c in rgb2)
+        return raw
+    return re.sub(r"#[0-9a-fA-F]{6}(?![0-9a-fA-F])", color, svg)
+
 def render(data, now):
+    theme, hue, accent, rng, motto = hourly_style(now)
     s=[]
     def rect(x,y,w,h,c,stroke=None,sw=2,rx=0):
         s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}" rx="{rx}"'+(f' stroke="{stroke}" stroke-width="{sw}"' if stroke else '')+'/>')
@@ -91,8 +140,9 @@ def render(data, now):
     rect(36,37,8,48,"#5de8c4")
     tx(58,65,"HARISH S",30,"#f3faff",700)
     tx(60,87,"FULL-STACK DEVELOPER  /  UI & UX",14,"#a6bbd4",700)
-    s.append('<circle class="led" cx="802" cy="53" r="4" fill="#5de8c4"/>')
-    tx(958,58,"DEVELOPER STUDIO",14,"#5de8c4",700,"end")
+    title = "STUDIO / " + theme
+    s.append(f'<circle class="led" cx="{958-len(title)*8.43-11:.2f}" cy="53" r="4" fill="#5de8c4"/>')
+    tx(958,58,title,14,"#5de8c4",700,"end")
     tx(958,80,"COIMBATORE, IN",13,"#a6bbd4",400,"end")
     # Room architecture
     rect(36,106,928,327,"#22354c","#101c2c",4)
@@ -105,10 +155,11 @@ def render(data, now):
         rect(40,y,920,2,"#243750")
     # Window and mountain city
     rect(65,137,216,172,"#142437","#101c2c",4)
-    rect(75,147,196,152,"#182944" if night else "#79b9db")
+    sky_color = "#182944" if night else ("#dda59e" if now.hour in (6,7,17) else "#79b9db")
+    rect(75,147,196,152,sky_color)
     if night:
         rect(217,164,23,23,"#f6e4a4");rect(225,160,17,16,"#182944")
-        for x,y in [(91,160),(125,175),(156,154),(182,187),(249,194),(111,196)]:
+        for x,y in [(rng.randint(80,261),rng.randint(152,210)) for _ in range(9)]:
             s.append(f'<rect class="star" style="animation-delay:-{(x%7)/2}s" x="{x}" y="{y}" width="3" height="3" fill="#c9dafa"/>')
     else:
         rect(218,160,26,26,"#ffe4a3")
@@ -117,12 +168,16 @@ def render(data, now):
         s.append('</g><g class="cloud2">')
         rect(158,180,35,5,"#cce6f0");rect(166,175,19,5,"#cce6f0")
         s.append('</g></g>')
-    poly("75,259 115,213 151,244 183,207 225,249 271,217 271,299 75,299","#294f6c")
+    peaks = [(75,259),(115,rng.randint(207,239)),(151,rng.randint(237,263)),(183,rng.randint(207,239)),(225,rng.randint(237,263)),(271,rng.randint(215,249)),(271,299),(75,299)]
+    poly(" ".join(f"{x},{y}" for x,y in peaks),"#294f6c")
     poly("75,279 129,247 171,274 209,242 271,277 271,299 75,299","#365f72")
-    for x,w,h in [(81,18,31),(105,24,47),(135,16,27),(157,25,52),(188,19,37),(213,24,43),(243,21,30)]:
+    for x,w in [(81,18),(105,24),(135,16),(157,25),(188,19),(213,24),(243,21)]:
+        h = rng.randint(24,57)
         rect(x,299-h,w,h,"#22364b")
+        if h>=50:
+            rect(x+w//2-1,299-h-7,2,7,"#22364b")
         for yy in range(303-h,294,10):
-            rect(x+5,yy,3,4,"#f3cc7b" if night else "#79a6bd")
+            rect(x+5,yy,3,4,"#f3cc7b" if night and rng.random()>.25 else "#79a6bd")
     rect(169,147,7,152,"#142437");rect(75,222,196,7,"#142437")
     rect(59,309,228,9,"#526b80")
     # Side clock
@@ -131,7 +186,7 @@ def render(data, now):
     tx(262,347, "NIGHT" if night else "DAY",12,"#78b3c7",400,"end")
     # Poster above desk
     rect(331,122,312,36,"#1a2b40","#49657c",2)
-    tx(487,145,"BUILD  ·  LEARN  ·  SHIP",16,"#5de8c4",700,"middle")
+    tx(487,145,motto,15,"#5de8c4",700,"middle")
     # Shelf and books
     rect(718,133,208,205,"#17273a","#101c2c",4)
     rect(730,145,184,77,"#2d4256")
@@ -152,7 +207,8 @@ def render(data, now):
     rect(745,253,73,53,"#d7d9c7","#122034",4)
     rect(752,260,59,39,"#eaf0d7")
     tx(781,274,"SQL",13,"#254759",700,"middle");tx(781,291,"ASSOCIATE",8,"#254759",700,"middle")
-    rect(861,290,34,27,"#d58362")
+    pot_color = rng.choice(["#d58362","#b89ad4","#79b8ba","#d5b16f","#df9fb0"])
+    rect(861,290,34,27,pot_color)
     rect(869,266,7,28,"#5de8a6");rect(854,260,20,10,"#62c991");rect(874,249,17,12,"#8ade9a");rect(880,274,19,9,"#45ae84")
     # workbench
     rect(302,348,402,13,"#a17d64","#18293b",3)
@@ -187,7 +243,8 @@ def render(data, now):
     for i in range(3):
         x=639+i*6
         s.append(f'<path class="steam" style="animation-delay:-{i*.9}s" d="M{x} 320 q-5 -6 0 -10 q5 -6 0 -10" stroke="#c0e5e9" stroke-width="2" fill="none" opacity=".6"/>')
-    rect(635,324,24,23,"#80a8be");rect(658,329,8,11,"#80a8be");rect(640,321,14,3,"#b7d5df")
+    cup = rng.choice(["#80a8be","#c3a2d8","#98c9a3","#e5b18a","#d3d3d3"])
+    rect(635,324,24,23,cup);rect(658,329,8,11,cup);rect(640,321,14,3,"#b7d5df")
     # Desk PC tower
     rect(600,378,50,47,"#101f31","#304b60",2)
     rect(608,384,34,4,"#385a74");rect(608,391,34,4,"#385a74");s.append('<rect class="led" x="610" y="405" width="8" height="8" fill="#5de8c4"/>')
@@ -226,7 +283,7 @@ def render(data, now):
     tx(37,570,"KIT  /  B.TECH INFORMATION TECHNOLOGY  /  2028",12,"#a6bbd4")
     tx(960,570,now.strftime("SYNC %d %b %Y %H:%M IST") if data["live"] else "PREVIEW  /  LIVE SYNC PENDING",11,"#7898ae",400,"end")
     s.append("</svg>")
-    return "".join(s)
+    return recolor("".join(s), hue, accent)
 
 def main():
     p=argparse.ArgumentParser()
