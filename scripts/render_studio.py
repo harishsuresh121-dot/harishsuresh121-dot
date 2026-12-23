@@ -517,14 +517,117 @@ def render_alternate(data, now, layout):
     s.append("</svg>")
     return "".join(s)
 
+
+# Personal field notes: every composition spotlights a real project or learning
+# area. These illustrations are original, conceptual sketches, not live metrics.
+CHAPTERS = (
+    ("JAVA ROOTS", "From Java to web APIs", "CareerConnect began with Java Servlets and Oracle.", "JAVA / SERVLETS / ORACLE"),
+    ("CAREERCONNECT", "Connect, share, discover", "A professional network with feed, jobs and messaging.", "NODE.JS / EXPRESS / SUPABASE"),
+    ("ABAP LAB", "Enterprise data practice", "Learning internal tables, reports and SAP ABAP.", "SAP ABAP / SQL / ALV"),
+    ("PORTFOLIO", "Design that tells a story", "A responsive portfolio with project case studies.", "HTML / CSS / RESPONSIVE UI"),
+    ("BRIEFREADY", "From request to clear brief", "My work: serverless APIs, validation and share storage.", "SERVERLESS / VALIDATION / DEPLOYMENT"),
+    ("HUMAN-CENTRED DESIGN", "Make interfaces intuitive", "Exploring usability through human-computer interaction.", "HCI / FIGMA / UI & UX"),
+    ("AGROGUARD AI", "Observe, detect, respond", "Plant-health monitoring and ESP32-based spraying prototype.", "PYTHON / COMPUTER VISION / ESP32"),
+    ("CAREERCONNECT", "Build for conversation", "Direct messaging as part of a professional network.", "JAVASCRIPT / API / DATABASE"),
+)
+
+def field_note(svg, now, index):
+    theme, hue, accent, rng, _ = hourly_style(now)
+    def shade(v, sat):
+        return "#" + "".join(f"{round(c*255):02x}" for c in colorsys.hsv_to_rgb(hue,sat,v))
+    base, panel, edge, subtle = shade(.105,.48), shade(.19,.42), shade(.40,.38), shade(.28,.42)
+    light, muted = "#eef5ff", "#b2c3d6"
+    category, title, desc, tools = CHAPTERS[index]
+    out = ['<style><![CDATA[.hs-flow{stroke-dasharray:5 7;animation:hsFlow 3s linear infinite}.hs-live{animation:hsLive 2.7s ease-in-out infinite}@keyframes hsFlow{to{stroke-dashoffset:-24}}@keyframes hsLive{0%,100%{opacity:.42}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.hs-flow,.hs-live{animation:none!important}}]]></style>']
+    def r(x,y,w,h,fill,stroke=None,rx=0):
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"'+(f' stroke="{stroke}" stroke-width="1.3"' if stroke else '')+'/>')
+    def t(x,y,v,size=12,c=light,weight=500,anchor="start",mono=False):
+        out.append(f'<text x="{x}" y="{y}" font-family="{ "monospace" if mono else "Arial, sans-serif" }" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" fill="{c}">{escape(str(v))}</text>')
+    def p(d,c=accent,w=2,cls=""):
+        out.append(f'<path d="{d}" stroke="{c}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(f' class="{cls}"' if cls else '')+'/>')
+    def c(x,y,radius,fill,stroke=None,cls=""):
+        out.append(f'<circle cx="{x}" cy="{y}" r="{radius}" fill="{fill}"'+(f' stroke="{stroke}" stroke-width="1.3"' if stroke else '')+(f' class="{cls}"' if cls else '')+'/>')
+    # A custom H/S signature monogram, drawn as connected traces.
+    r(0,606,1000,170,base,rx=18)
+    r(25,610,950,142,panel,edge,15)
+    r(42,625,49,49,subtle,edge,11)
+    p("M54 637V662 M54 649H69 M69 637V662 M80 637H74V649H80V662H74",accent,2.5)
+    c(54,637,2.7,accent);c(80,662,2.7,accent)
+    t(106,639,f"HARISH / FIELD NOTES {index+1:02d}",11,accent,700,mono=True)
+    t(106,666,title,23,light,700)
+    t(106,689,desc,14,muted)
+    t(106,720,tools,11,accent,700,mono=True)
+    p("M608 627V735",edge,1.2)
+    # Right-hand original sketches, one distinct silhouette for each chapter.
+    t(627,639,category,11,muted,700,mono=True)
+    out.append('<g transform="translate(629 646)">')
+    def node(x,y,w,h,label):
+        r(x,y,w,h,subtle,edge,7);t(x+w/2,y+h/2+4,label,11,light,700,"middle",True)
+    if index==0:
+        node(0,24,82,38,"JAVA");node(111,24,88,38,"SERVLET")
+        p("M82 43H111 M199 43H238",accent,2,"hs-flow")
+        r(239,25,76,42,subtle,edge,5)
+        out.append(f'<ellipse cx="277" cy="25" rx="38" ry="10" fill="{panel}" stroke="{accent}" stroke-width="1.3"/>')
+        p("M239 47 Q277 65 315 47",edge,1.4);t(277,51,"ORACLE",11,light,700,"middle",True)
+    elif index==1:
+        for x,y,l in [(45,24,"FEED"),(45,72,"JOBS"),(271,24,"MESSAGES"),(271,72,"PEOPLE")]:
+            p(f"M158 48L{x} {y}",accent,1.5,"hs-flow");r(x-39,y-13,78,26,subtle,edge,7);t(x,y+4,l,10,light,700,"middle",True)
+        c(158,48,28,panel,accent);c(158,39,6,accent);p("M146 59Q158 43 170 59",accent,3);c(158,48,33,"none",edge,"hs-live")
+    elif index==2:
+        for i,(x,l) in enumerate([(2,"MARA"),(185,"INTERNAL")]):
+            r(x,5,124,82,subtle,edge,7);t(x+10,22,l,11,accent,700,mono=True)
+            for j in range(3):
+                p(f"M{x+8} {33+j*16}H{x+116}",edge,1)
+                r(x+12,38+j*16,24+j*7,4,accent if j==i else muted,rx=2)
+                r(x+80,38+j*16,30,4,edge,rx=2)
+        p("M127 47H183",accent,2,"hs-flow");p("M176 42L183 47L176 52",accent,2)
+    elif index==3:
+        r(0,4,218,81,subtle,edge,8);p("M0 19H218",edge,1)
+        for x in (9,17,25):c(x,12,2.5,accent)
+        r(11,28,83,48,panel,rx=4);r(18,35,58,6,accent,rx=2);r(18,48,46,4,muted,rx=2);r(18,61,30,8,accent,rx=3)
+        for x in (105,157):r(x,28,42,48,panel,edge,4);r(x+5,33,32,18,edge,rx=2);r(x+5,56,26,4,muted,rx=1)
+        r(248,1,63,88,subtle,accent,8);r(256,13,47,66,panel,rx=4);r(261,20,37,18,edge,rx=2);r(261,44,29,4,accent,rx=2);r(261,54,37,18,edge,rx=2)
+        p("M220 45H245",accent,1.5,"hs-flow")
+    elif index==4:
+        for i,(x,l) in enumerate([(0,"REQUEST"),(116,"VALIDATE"),(232,"BRIEF")]):
+            r(x,13,82,64,subtle,edge,7);t(x+41,31,l,10,accent,700,"middle",True)
+            for j in range(3):r(x+10,40+j*9,47-(j%2)*12,3,muted,rx=1)
+            if i==1:p(f"M{x+60} 54l4 4 8 -9",accent,2)
+        for x in (84,200):p(f"M{x} 45H{x+30}",accent,2,"hs-flow")
+    elif index==5:
+        r(3,4,145,82,subtle,edge,8)
+        r(13,16,125,11,accent,rx=3);r(13,36,83,5,muted,rx=2);r(13,48,100,5,muted,rx=2);r(13,63,62,13,panel,accent,6)
+        c(123,69,9,"none",accent,"hs-live")
+        for i,(label,mark) in enumerate([("CLARITY","01"),("ACCESSIBILITY","02"),("USABILITY","03")]):
+            y=20+i*28;c(174,y-4,10,panel,accent);t(174,y,mark,10,accent,700,"middle",True);t(194,y,label,12,light,700)
+    elif index==6:
+        r(1,5,93,79,subtle,edge,7)
+        p("M48 71V27 M48 54Q15 58 21 31Q43 30 48 54 M48 42Q49 18 76 23Q74 49 48 42",accent,2.8)
+        p("M96 45H123",accent,2,"hs-flow");node(125,26,73,38,"VISION")
+        p("M199 45H221",accent,2,"hs-flow");node(223,26,91,38,"ESP32")
+        p("M268 65V77 M257 83L251 88 M268 83V90 M279 83L285 88",accent,2)
+    elif index==7:
+        r(2,9,138,67,subtle,edge,12);r(178,9,138,67,subtle,edge,12)
+        c(23,29,9,panel,accent);c(295,29,9,panel,accent)
+        r(42,21,82,6,accent,rx=3);r(42,35,57,4,muted,rx=2);r(15,56,105,5,edge,rx=2)
+        r(192,21,82,6,accent,rx=3);r(217,35,57,4,muted,rx=2);r(196,56,104,5,edge,rx=2)
+        p("M144 36H175 M175 54H144",accent,2,"hs-flow")
+        p("M169 31L175 36L169 41 M150 49L144 54L150 59",accent,2)
+    out.append('</g>')
+    # Keep the original viewBox coordinate scale, extending only the lower edge.
+    return svg.replace('height="610" viewBox="0 0 1000 610"', 'height="776" viewBox="0 0 1000 776"',1).replace('</svg>',"".join(out)+'</svg>',1)
+
+
 def render(data, now):
     # Hourly layouts are independent of palette: 8 × 11 combinations,
     # and the daily/hourly seed varies decorative patterns as well.
     local = now.astimezone(IST) if now.tzinfo else now.replace(tzinfo=IST)
     index = (local.toordinal()*24 + local.hour) % len(LAYOUTS)
     if index == 0:
-        return render_pixel(data, local).replace('<svg xmlns=', '<svg data-layout="PIXEL STUDIO" xmlns=', 1)
-    return render_alternate(data, local, LAYOUTS[index])
+        svg = render_pixel(data, local).replace('<svg xmlns=', '<svg data-layout="PIXEL STUDIO" xmlns=', 1)
+    else:
+        svg = render_alternate(data, local, LAYOUTS[index])
+    return field_note(svg, local, index)
 
 def main():
     p=argparse.ArgumentParser()
