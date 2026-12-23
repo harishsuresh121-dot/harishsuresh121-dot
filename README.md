@@ -6,7 +6,7 @@
 
 **Full-Stack Development · UI/UX Design · IT Student**
 
-[**Portfolio website ↗**](https://harishsuresh121-dot.github.io/portfolio-/) · [LinkedIn](https://www.linkedin.com/in/harish-s-b8b29b331/) · [Repositories](https://github.com/harishsuresh121-dot?tab=repositories)
+[![Portfolio website](./assets/nav-portfolio.svg)](https://harishsuresh121-dot.github.io/portfolio-/) &nbsp; [![LinkedIn](./assets/nav-linkedin.svg)](https://www.linkedin.com/in/harish-s-b8b29b331/) &nbsp; [![GitHub repositories](./assets/nav-repositories.svg)](https://github.com/harishsuresh121-dot?tab=repositories)
 
 </div>
 
