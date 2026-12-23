@@ -88,7 +88,7 @@ def recolor(svg, hue, accent):
         return raw
     return re.sub(r"#[0-9a-fA-F]{6}(?![0-9a-fA-F])", color, svg)
 
-def render(data, now):
+def render_pixel(data, now):
     theme, hue, accent, rng, motto = hourly_style(now)
     s=[]
     def rect(x,y,w,h,c,stroke=None,sw=2,rx=0):
@@ -284,6 +284,247 @@ def render(data, now):
     tx(960,570,now.strftime("SYNC %d %b %Y %H:%M IST") if data["live"] else "PREVIEW  /  LIVE SYNC PENDING",11,"#7898ae",400,"end")
     s.append("</svg>")
     return recolor("".join(s), hue, accent)
+
+
+# Eight intentionally different compositions, paired with the rotating palettes.
+# Only their decoration changes: every figure is drawn from the same public data.
+LAYOUTS = ("PIXEL STUDIO", "MISSION CONTROL", "TERMINAL", "BENTO", "BLUEPRINT",
+           "EDITORIAL", "ORBITAL", "RETRO ARCADE")
+
+def render_alternate(data, now, layout):
+    theme, hue, accent, rng, motto = hourly_style(now)
+    repos = data["repos"]
+    languages = Counter(r.get("language") for r in repos if r.get("language"))
+    pushes = data["pushes"][:3]
+    def shade(value, saturation=.42, offset=0):
+        rgb = colorsys.hsv_to_rgb((hue+offset)%1, saturation, value)
+        return "#" + "".join(f"{round(c*255):02x}" for c in rgb)
+    base, panel, border = shade(.105,.48), shade(.18,.40), shade(.37,.36)
+    raised = shade(.25,.40)
+    light, muted = "#f1f6ff", "#aebfd4"
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="title desc" data-layout="{layout}">',
+         f'<title id="title">Harish S | {escape(layout.title())}</title><desc id="desc">Rotating developer profile layout with public GitHub repositories, followers, project languages and recent public pushes.</desc>',
+         """<style><![CDATA[
+         .pulse{animation:pulse 3s ease-in-out infinite}
+         .sweep{animation:sweep 4.8s ease-in-out infinite}
+         .cursor{animation:blink 1.2s step-end infinite}
+         .float{animation:float 4s ease-in-out infinite}
+         @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+         @keyframes sweep{0%,100%{opacity:.15}50%{opacity:.75}}
+         @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+         @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+         @media(prefers-reduced-motion:reduce){.pulse,.sweep,.cursor,.float{animation:none!important}}
+         ]]></style>"""]
+    def rect(x,y,w,h,fill,stroke=None,rx=0,extra=""):
+        s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"'+(f' stroke="{stroke}" stroke-width="1.5"' if stroke else '')+extra+'/>')
+    def circle(x,y,r,fill,stroke=None,extra=""):
+        s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"'+(f' stroke="{stroke}" stroke-width="1.5"' if stroke else '')+extra+'/>')
+    def line(x1,y1,x2,y2,color,sw=1,extra=""):
+        s.append(f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{color}" stroke-width="{sw}" fill="none"'+extra+'/>')
+    def text(x,y,val,size=16,color=light,weight=400,anchor="start",mono=False):
+        font = "monospace" if mono else "Arial, sans-serif"
+        s.append(f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" fill="{color}" font-weight="{weight}" text-anchor="{anchor}">{escape(str(val))}</text>')
+    def trim(t,n):
+        t=str(t)
+        return t if len(t)<=n else t[:n-1]+"…"
+    def card(x,y,w,h,fill=panel,radius=16):
+        rect(x,y,w,h,fill,border,radius)
+    def label(x,y,val):
+        text(x,y,val,13,muted,700,mono=True)
+    def number(x,y,val,caption,size=52):
+        text(x,y,val,size,accent,700)
+        label(x,y+25,caption)
+    def language_rows(x,y,width,limit=4,step=30,bar=False):
+        if not languages:
+            text(x,y,"No public language data",14,muted)
+            return
+        most = languages.most_common(limit)
+        for i,(name,count) in enumerate(most):
+            yy=y+i*step
+            c=LANG_COLORS.get(name,accent)
+            circle(x+5,yy-5,4,c)
+            text(x+17,yy,trim(name,18),15,light,600)
+            text(x+width,yy,count,14,muted,600,"end",True)
+            if bar:
+                rect(x,yy+8,width,4,raised,rx=2)
+                rect(x,yy+8,max(7,round(width*count/max(1,sum(languages.values())))),4,c,rx=2)
+    def feed(x,y,width,step=31,limit=3):
+        if not pushes:
+            text(x,y,"No recent public pushes" if data["live"] else "Awaiting GitHub sync",14,muted)
+            return
+        for i,e in enumerate(pushes[:limit]):
+            yy=y+i*step
+            circle(x+5,yy-5,4,accent,extra=' class="pulse"')
+            text(x+17,yy,trim(e.get("repo",{}).get("name","").split("/")[-1],21),15,light,600)
+            text(x+width,yy,e.get("created_at","")[:10],12,muted,400,"end",True)
+    def header(x=40,y=47):
+        text(x,y,"HARISH S",30,light,700)
+        text(x,y+23,"FULL-STACK DEVELOPMENT  /  UI & UX",12,muted,700,mono=True)
+        text(960,y-2,layout+"  /  "+theme,13,accent,700,"end",True)
+        text(960,y+22,"COIMBATORE · "+now.strftime("%H:%M IST"),12,muted,400,"end",True)
+    def footer():
+        line(38,556,962,556,border)
+        text(40,582,"KIT  /  B.TECH IT  /  2028",12,muted,700,mono=True)
+        text(960,582,now.strftime("SYNC %d %b %Y %H:%M IST") if data["live"] else "PREVIEW  /  LIVE SYNC PENDING",12,muted,400,"end",True)
+    rect(0,0,1000,610,base,rx=22)
+
+    if layout=="MISSION CONTROL":
+        # Wide telemetry strip and two distinct data panes.
+        for x in range(20,1000,40): line(x,0,x,610,border,.5,' opacity=".22"')
+        for y in range(10,610,40): line(0,y,1000,y,border,.5,' opacity=".22"')
+        header()
+        for x,caption,val in [(40,"PROJECT REPOSITORIES",len(repos)),(354,"PROFILE FOLLOWERS",data["followers"]),(668,"PRIMARY LANGUAGES",len(languages))]:
+            card(x,110,292,136)
+            rect(x+16,126,34,4,accent,rx=2,extra=' class="pulse"')
+            number(x+18,196,val,caption,49)
+        card(40,266,445,266)
+        label(62,298,"01  /  LANGUAGE DISTRIBUTION")
+        language_rows(63,338,398,4,42,True)
+        card(505,266,455,266)
+        label(527,298,"02  /  RECENT PUBLIC PUSHES")
+        feed(527,341,410,43)
+        line(527,477,938,477,border)
+        text(527,510,motto,15,accent,700,mono=True)
+
+    elif layout=="TERMINAL":
+        # Single emulator window, text-first with a side pane.
+        header()
+        card(36,105,928,427,shade(.13,.45),10)
+        rect(36,105,928,40,raised,border,10)
+        for i,c in enumerate(("#f78b8b","#ffca79",accent)): circle(57+i*19,125,5,c)
+        text(500,130,"harish@developer-studio: ~/profile",14,light,600,"middle",True)
+        line(602,145,602,511,border,1)
+        text(60,183,"$ whoami",17,accent,700,mono=True)
+        text(60,216,"Harish S · Information Technology",19,light,600,mono=True)
+        text(60,254,"$ git public-summary",17,accent,700,mono=True)
+        text(60,290,"repositories :",16,muted,mono=True);text(240,290,len(repos),20,light,700,mono=True)
+        text(60,321,"followers    :",16,muted,mono=True);text(240,321,data["followers"],20,light,700,mono=True)
+        text(60,360,"$ git recent-pushes",17,accent,700,mono=True)
+        feed(60,393,511,31)
+        text(60,504,"$",18,accent,700,mono=True);rect(77,488,11,18,accent,extra=' class="cursor"')
+        label(625,183,"/ STACK")
+        language_rows(625,222,312,5,37,True)
+        text(625,471,"BUILD • LEARN • SHIP",16,accent,700,mono=True)
+
+    elif layout=="BENTO":
+        # Asymmetric masonry: large identity tile, vertical stats, and bottom cards.
+        card(36,30,573,227,panel,28)
+        text(61,85,"HARISH S",38,light,700)
+        text(61,114,"Full-stack developer",19,muted,600)
+        for i,val in enumerate(("JavaScript","Java","UI/UX")):
+            x=61+i*153;rect(x,142,142,34,raised,border,17);text(x+71,164,val,13,light,600,"middle")
+        text(61,214,motto,16,accent,700,mono=True)
+        card(629,30,335,105,raised,22);number(651,85,len(repos),"PUBLIC PROJECT REPOS",43)
+        card(629,152,335,105,panel,22);number(651,208,data["followers"],"PROFILE FOLLOWERS",43)
+        card(36,276,366,256,panel,24)
+        label(60,310,"CURRENT STACK");language_rows(60,352,316,4,39,True)
+        card(420,276,544,177,panel,24)
+        label(444,310,"RECENT PUBLIC PUSHES");feed(444,346,495,33)
+        card(420,468,544,64,raised,19)
+        text(443,505,layout+" / "+theme,15,accent,700,mono=True)
+        text(940,505,now.strftime("%H:%M IST"),14,muted,600,"end",True)
+
+    elif layout=="BLUEPRINT":
+        # Grid, engineering annotation lines and large typographic measurements.
+        for x in range(20,981,20): line(x,20,x,548,border,.7,' opacity=".22"')
+        for y in range(20,549,20): line(20,y,980,y,border,.7,' opacity=".22"')
+        header()
+        rect(40,106,920,425,"none",accent,2)
+        for x in (40,960):
+            for y in (106,531):
+                circle(x,y,5,base,accent)
+        line(57,124,942,124,border);label(62,150,"DRAWING 01 / PUBLIC DEVELOPER PROFILE")
+        line(525,166,525,512,accent,.9,' stroke-dasharray="5 6"')
+        line(63,313,505,313,border)
+        number(64,245,len(repos),"PROJECT REPOSITORIES",66)
+        number(282,245,data["followers"],"FOLLOWERS",66)
+        label(64,348,"LANGUAGE REGISTER");language_rows(64,383,428,4,31)
+        label(550,188,"PUBLIC ACTIVITY LOG");feed(550,230,383,47)
+        rect(550,390,380,105,panel,border,4)
+        text(566,422,"DESIGN SPEC",13,accent,700,mono=True)
+        text(566,451,"FULL-STACK / UI & UX",17,light,600,mono=True)
+        text(566,478,motto,13,muted,mono=True)
+
+    elif layout=="EDITORIAL":
+        # Oversized editorial title and vertically ruled typography.
+        rect(23,22,954,526,panel,border,3)
+        rect(23,22,954,13,accent)
+        text(48,71,"DEVELOPER JOURNAL",15,accent,700,mono=True)
+        text(952,71,theme+" / "+now.strftime("%H:%M IST"),13,muted,600,"end",True)
+        text(46,148,"Harish S.",72,light,700)
+        text(49,180,"Engineering useful products and thoughtful interfaces.",18,muted)
+        line(47,203,953,203,border)
+        text(48,229,"01 / PROFILE",13,accent,700,mono=True)
+        number(48,294,len(repos),"PROJECT REPOS",52);number(238,294,data["followers"],"FOLLOWERS",52)
+        line(455,218,455,519,border)
+        text(477,239,"02 / PUBLIC ACTIVITY",13,accent,700,mono=True)
+        feed(477,282,471,46)
+        line(48,338,431,338,border)
+        text(48,365,"03 / LANGUAGE INDEX",13,accent,700,mono=True)
+        language_rows(48,398,382,4,30)
+        line(477,421,949,421,border)
+        text(477,452,"CURRENT FOCUS",13,accent,700,mono=True)
+        text(477,485,"Full-stack development · UI/UX",20,light,600)
+        text(477,509,"Learning SAP ABAP",15,muted)
+
+    elif layout=="ORBITAL":
+        # Circular language visualization, orbiting decorative stars (not a fake metric).
+        header()
+        for i in range(32):
+            x,y=rng.randint(25,975),rng.randint(105,540)
+            circle(x,y,rng.choice((1,1,2)),accent,extra=f' class="pulse" style="animation-delay:-{i%6*.3}s"')
+        circle(273,321,207,"none",border,extra=' stroke-dasharray="4 8"')
+        circle(273,321,160,panel,accent)
+        circle(273,321,118,base,border)
+        text(273,306,len(repos),68,accent,700,"middle")
+        text(273,339,"PUBLIC PROJECTS",15,muted,700,"middle",True)
+        text(273,373,f"{data['followers']} follower"+("" if data["followers"]==1 else "s"),17,light,600,"middle")
+        for i,(name,count) in enumerate(languages.most_common(6)):
+            from math import cos,sin,pi
+            angle=2*pi*i/max(1,min(6,len(languages)))-pi/2
+            x,y=round(273+184*cos(angle)),round(321+184*sin(angle))
+            circle(x,y,9,LANG_COLORS.get(name,accent),extra=' class="pulse"')
+        card(515,115,447,214,panel,20)
+        label(540,148,"LANGUAGE ORBIT");language_rows(540,188,394,4,38,True)
+        card(515,348,447,184,panel,20)
+        label(540,384,"RECENT PUBLIC PUSHES");feed(540,422,394,34)
+
+    elif layout=="RETRO ARCADE":
+        # Color-block scoreboard and an original animated pixel-style controller.
+        card(28,25,944,509,shade(.15,.55),9)
+        for x in range(48,953,14):
+            rect(x,45,7,6,accent,extra=f' opacity="{.33 if (x//14)%2 else .85}"')
+        text(53,96,"HARISH S",34,light,700,mono=True)
+        text(947,96,"DEV ARCADE  /  "+theme,15,accent,700,"end",True)
+        line(50,112,950,112,border)
+        for x,val,caption in [(50,len(repos),"PROJECTS"),(350,data["followers"],"FOLLOWERS"),(650,len(languages),"LANGUAGES")]:
+            card(x,130,286,104,raised,6);number(x+14,182,val,caption,38)
+        card(50,250,415,255,base,6)
+        label(66,280,"LANGUAGE SELECT")
+        language_rows(66,319,377,4,36,True)
+        card(485,250,465,255,base,6)
+        label(503,280,"RECENT PUBLIC PUSHES")
+        feed(503,318,425,34)
+        s.append('<g class="float">')
+        rect(766,431,137,48,raised,accent,8)
+        rect(782,445,30,8,accent);rect(793,434,8,30,accent)
+        circle(873,447,7,"#ffbc7c");circle(888,459,7,accent)
+        rect(825,448,23,5,muted,rx=2)
+        s.append('</g>')
+        text(503,475,motto,12,accent,700,mono=True)
+
+    footer()
+    s.append("</svg>")
+    return "".join(s)
+
+def render(data, now):
+    # Hourly layouts are independent of palette: 8 × 11 combinations,
+    # and the daily/hourly seed varies decorative patterns as well.
+    local = now.astimezone(IST) if now.tzinfo else now.replace(tzinfo=IST)
+    index = (local.toordinal()*24 + local.hour) % len(LAYOUTS)
+    if index == 0:
+        return render_pixel(data, local).replace('<svg xmlns=', '<svg data-layout="PIXEL STUDIO" xmlns=', 1)
+    return render_alternate(data, local, LAYOUTS[index])
 
 def main():
     p=argparse.ArgumentParser()
