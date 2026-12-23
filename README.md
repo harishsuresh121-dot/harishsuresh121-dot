@@ -6,7 +6,7 @@
 
 **Full-Stack Development · UI/UX Design · IT Student**
 
-[LinkedIn](https://www.linkedin.com/in/harish-s-b8b29b331/) · [Repositories](https://github.com/harishsuresh121-dot?tab=repositories)
+[**Portfolio website ↗**](https://harishsuresh121-dot.github.io/portfolio-/) · [LinkedIn](https://www.linkedin.com/in/harish-s-b8b29b331/) · [Repositories](https://github.com/harishsuresh121-dot?tab=repositories)
 
 </div>
 
@@ -25,7 +25,7 @@ B.Tech Information Technology student at Karpagam Institute of Technology (2028)
 | :-- | :-- |
 | [CareerConnect](https://github.com/harishsuresh121-dot/careerconnect) | Professional networking with feed, jobs and messaging. Node.js, Express, Supabase. |
 | [BriefReady](https://github.com/Vickyy-Ft/briefready) | Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment. |
-| [Portfolio](https://github.com/harishsuresh121-dot/portfolio-) | Personal portfolio and project showcase. |
+| [Portfolio website ↗](https://harishsuresh121-dot.github.io/portfolio-/) · [Source](https://github.com/harishsuresh121-dot/portfolio-) | Personal portfolio, project case studies, technical skills and education. |
 
 <sub>Pixel studio • The room reflects the last successful public GitHub refresh. The bookshelf represents primary languages of public project repositories. The monitor shows recent public pushes (excluding this profile repository). GitHub Actions refreshes the graphic approximately hourly; private activity is not shown.</sub>
 
