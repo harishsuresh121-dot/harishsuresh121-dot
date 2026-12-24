@@ -35,7 +35,9 @@ def live_data():
     profile = api(f"/users/{USER}")
     repos = [r for r in pages(f"/users/{USER}/repos?type=owner") if not r["private"] and r["name"].lower()!=USER.lower()]
     events = pages(f"/users/{USER}/events/public", 3)
-    pushes = [e for e in events if e.get("type")=="PushEvent" and e.get("repo",{}).get("name","").lower()!=f"{USER}/{USER}".lower()]
+    # The public feed is limited to projects explicitly featured in this profile.
+    featured = {f"{USER}/careerconnect", f"{USER}/portfolio-", "vickyy-ft/briefready"}
+    pushes = [e for e in events if e.get("type")=="PushEvent" and e.get("repo",{}).get("name","").lower() in featured]
     return {"repos":repos, "followers":profile["followers"], "pushes":pushes, "live":True}
 
 def seed_data():
@@ -105,7 +107,7 @@ def render_pixel(data, now):
     repos=data["repos"]
     lang=Counter(r["language"] for r in repos if r.get("language"))
     night=now.hour<6 or now.hour>=18
-    s.append('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img"><title>Harish S | Developer Studio</title><desc>Pixel-style workspace with local time, public GitHub project languages and recent public push activity.</desc>')
+    s.append('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img"><title>Harish S | Developer Studio</title><desc>Pixel-style workspace with local time, public GitHub project languages and recent featured project push activity.</desc>')
     s.append("""<defs>
       <clipPath id="sky"><rect x="75" y="147" width="196" height="152"/></clipPath>
       <clipPath id="screen"><rect x="337" y="203" width="332" height="110"/></clipPath>
@@ -230,7 +232,7 @@ def render_pixel(data, now):
             tx(348,242+i*19,trim(n,20),13,"#e7efff")
             tx(658,242+i*19,date,12,"#8baec3",400,"end")
     else:
-        tx(348,245,"No recent public pushes" if data["live"] else "Awaiting first GitHub sync",13,"#a6bbd4")
+        tx(348,245,"No recent featured pushes" if data["live"] else "Awaiting first GitHub sync",13,"#a6bbd4")
     # Terminal scan, a blinking cursor and a gentle animated signal indicator
     s.append('<g clip-path="url(#screen)"><rect class="scan" x="337" y="203" width="332" height="19" fill="url(#scan)"/></g>')
     s.append('<rect class="cursor" x="348" y="294" width="7" height="11" fill="#5de8c4"/>')
@@ -286,10 +288,10 @@ def render_pixel(data, now):
     return recolor("".join(s), hue, accent)
 
 
-# Nine intentionally different compositions, paired with the rotating palettes.
+# Eight intentionally different compositions, paired with the rotating palettes.
 # Only their decoration changes: every figure is drawn from the same public data.
 LAYOUTS = ("PIXEL STUDIO", "MISSION CONTROL", "TERMINAL", "BENTO", "BLUEPRINT",
-           "EDITORIAL", "ORBITAL", "RETRO ARCADE", "CAMPUS LAB")
+           "EDITORIAL", "ORBITAL", "RETRO ARCADE")
 
 def render_alternate(data, now, layout):
     theme, hue, accent, rng, motto = hourly_style(now)
@@ -303,7 +305,7 @@ def render_alternate(data, now, layout):
     raised = shade(.25,.40)
     light, muted = "#f1f6ff", "#aebfd4"
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="title desc" data-layout="{layout}">',
-         f'<title id="title">Harish S | {escape(layout.title())}</title><desc id="desc">Rotating developer profile layout with public GitHub repositories, followers, project languages and recent public pushes.</desc>',
+         f'<title id="title">Harish S | {escape(layout.title())}</title><desc id="desc">Rotating developer profile layout with public GitHub repositories, followers, project languages and recent featured pushes.</desc>',
          """<style><![CDATA[
          .pulse{animation:pulse 3s ease-in-out infinite}
          .sweep{animation:sweep 4.8s ease-in-out infinite}
@@ -350,7 +352,7 @@ def render_alternate(data, now, layout):
                 rect(x,yy+8,max(7,round(width*count/max(1,sum(languages.values())))),4,c,rx=2)
     def feed(x,y,width,step=31,limit=3):
         if not pushes:
-            text(x,y,"No recent public pushes" if data["live"] else "Awaiting GitHub sync",14,muted)
+            text(x,y,"No recent featured pushes" if data["live"] else "Awaiting GitHub sync",14,muted)
             return
         for i,e in enumerate(pushes[:limit]):
             yy=y+i*step
@@ -381,7 +383,7 @@ def render_alternate(data, now, layout):
         label(62,298,"01  /  LANGUAGE DISTRIBUTION")
         language_rows(63,338,398,4,42,True)
         card(505,266,455,266)
-        label(527,298,"02  /  RECENT PUBLIC PUSHES")
+        label(527,298,"02  /  RECENT FEATURED PUSHES")
         feed(527,341,410,43)
         line(527,477,938,477,border)
         text(527,510,motto,15,accent,700,mono=True)
@@ -419,7 +421,7 @@ def render_alternate(data, now, layout):
         card(36,276,366,256,panel,24)
         label(60,310,"CURRENT STACK");language_rows(60,352,316,4,39,True)
         card(420,276,544,177,panel,24)
-        label(444,310,"RECENT PUBLIC PUSHES");feed(444,346,495,33)
+        label(444,310,"RECENT FEATURED PUSHES");feed(444,346,495,33)
         card(420,468,544,64,raised,19)
         text(443,505,layout+" / "+theme,15,accent,700,mono=True)
         text(940,505,now.strftime("%H:%M IST"),14,muted,600,"end",True)
@@ -487,7 +489,7 @@ def render_alternate(data, now, layout):
         card(515,115,447,214,panel,20)
         label(540,148,"LANGUAGE ORBIT");language_rows(540,188,394,4,38,True)
         card(515,348,447,184,panel,20)
-        label(540,384,"RECENT PUBLIC PUSHES");feed(540,422,394,34)
+        label(540,384,"RECENT FEATURED PUSHES");feed(540,422,394,34)
 
     elif layout=="RETRO ARCADE":
         # Color-block scoreboard and an original animated pixel-style controller.
@@ -503,7 +505,7 @@ def render_alternate(data, now, layout):
         label(66,280,"LANGUAGE SELECT")
         language_rows(66,319,377,4,36,True)
         card(485,250,465,255,base,6)
-        label(503,280,"RECENT PUBLIC PUSHES")
+        label(503,280,"RECENT FEATURED PUSHES")
         feed(503,318,425,34)
         s.append('<g class="float">')
         rect(766,431,137,48,raised,accent,8)
@@ -513,39 +515,6 @@ def render_alternate(data, now, layout):
         s.append('</g>')
         text(503,475,motto,12,accent,700,mono=True)
 
-    elif layout=="CAMPUS LAB":
-        # Campus-food concept showcase. The four cards describe prototype
-        # ideas, not measured performance, live orders or an official product.
-        header()
-        # Left public GitHub strip, right student food prototype.
-        card(36,106,271,426,panel,20)
-        label(57,139,"DEVELOPER SNAPSHOT")
-        number(57,201,len(repos),"PUBLIC PROJECT REPOS",54)
-        line(57,246,285,246,border)
-        number(57,303,data["followers"],"PROFILE FOLLOWERS",54)
-        line(57,345,285,345,border)
-        label(57,376,"PUBLIC LANGUAGES")
-        language_rows(57,414,224,3,36,True)
-        card(325,106,639,100,raised,18)
-        text(347,143,"CAMPUS FOOD FOR THOUGHT",22,light,700)
-        text(347,170,"Swiggy challenge concept prototype",15,muted)
-        text(942,191,"STUDENT FOOD EXPERIENCE",11,accent,700,"end",True)
-        features=[
-            ("01", "MessMate", "Pool hostel orders", "Food ratings / suggestions"),
-            ("02", "Budget Buddy", "Plan food spending", "Budget-friendly choices"),
-            ("03", "Campus Dineout", "Fill shared tables", "Group dining concept"),
-            ("04", "Home2Campus", "Forgot lunch?", "Home-to-campus delivery"),
-        ]
-        for i,(num,title,subtitle,detail) in enumerate(features):
-            x=325+(i%2)*325;y=219+(i//2)*147
-            card(x,y,314,137,panel,17)
-            text(x+17,y+24,num,11,accent,700,mono=True)
-            text(x+17,y+54,title,21,light,700)
-            text(x+17,y+82,subtitle,15,muted,600)
-            text(x+17,y+108,detail,12,muted)
-            circle(x+282,y+25,6,accent,extra=' class="pulse"')
-            rect(x+17,y+123,280,3,raised,rx=1)
-        text(343,527,"Concept features only · no live order or pilot metrics",12,muted)
     footer()
     s.append("</svg>")
     return "".join(s)
@@ -562,7 +531,6 @@ CHAPTERS = (
     ("HUMAN-CENTRED DESIGN", "Make interfaces intuitive", "Exploring usability through human-computer interaction.", "HCI / FIGMA / UI & UX"),
     ("AGROGUARD AI", "Observe, detect, respond", "Plant-health monitoring and ESP32-based spraying prototype.", "PYTHON / COMPUTER VISION / ESP32"),
     ("CAREERCONNECT", "Build for conversation", "Direct messaging as part of a professional network.", "JAVASCRIPT / API / DATABASE"),
-    ("CAMPUS FOOD PROTOTYPE", "Smarter campus food", "Exploring shared orders, budgets, dining and lunch delivery.", "MESSMATE / BUDGET BUDDY / CAMPUS DINEOUT / H2C"),
 )
 
 def field_note(svg, now, index):
@@ -647,26 +615,13 @@ def field_note(svg, now, index):
         r(192,21,82,6,accent,rx=3);r(217,35,57,4,muted,rx=2);r(196,56,104,5,edge,rx=2)
         p("M144 36H175 M175 54H144",accent,2,"hs-flow")
         p("M169 31L175 36L169 41 M150 49L144 54L150 59",accent,2)
-    elif index==8:
-        # Three students connect to a shared campus pickup point.
-        for i,y in enumerate((13,44,75)):
-            c(15,y,8,subtle,accent);c(15,y-2,2.8,accent)
-            p(f"M11 {y+4}Q15 {y-1} 19 {y+4}",accent,1.5)
-            p(f"M25 {y}H51L86 44",accent,1.7,"hs-flow")
-        r(86,19,103,50,subtle,edge,8)
-        t(137,39,"POOL",13,accent,700,"middle",True)
-        t(137,56,"ORDERS",11,light,700,"middle",True)
-        p("M191 44H225",accent,2,"hs-flow")
-        r(226,16,88,57,subtle,edge,8)
-        p("M238 36L270 19L302 36 M241 36V62H299V36 M264 62V48H276V62",accent,2)
-        t(270,86,"CAMPUS",11,light,700,"middle",True)
     out.append('</g>')
     # Keep the original viewBox coordinate scale, extending only the lower edge.
     return svg.replace('height="610" viewBox="0 0 1000 610"', 'height="776" viewBox="0 0 1000 776"',1).replace('</svg>',"".join(out)+'</svg>',1)
 
 
 def render(data, now):
-    # Hourly layouts are independent of palette: 9 × 11 combinations,
+    # Hourly layouts are independent of palette: 8 × 11 combinations,
     # and the daily/hourly seed varies decorative patterns as well.
     local = now.astimezone(IST) if now.tzinfo else now.replace(tzinfo=IST)
     index = (local.toordinal()*24 + local.hour) % len(LAYOUTS)
