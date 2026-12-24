@@ -555,6 +555,8 @@ def field_note(svg, now, index):
     r(42,625,49,49,subtle,edge,11)
     p("M54 637V662 M54 649H69 M69 637V662 M80 637H74V649H80V662H74",accent,2.5)
     c(54,637,2.7,accent);c(80,662,2.7,accent)
+    # Static signature stays legible; a tiny luminous trace travels over it.
+    out.append(f'<path d="M54 637V662 M54 649H69 M69 637V662 M80 637H74V649H80V662H74" stroke="#ffffff" stroke-width="1.4" fill="none" class="hs-tracer" opacity=".72" stroke-linecap="round"/>')
     t(106,639,f"HARISH / FIELD NOTES {index+1:02d}",11,accent,700,mono=True)
     t(106,666,title,23,light,700)
     t(106,689,desc,14,muted)
@@ -616,8 +618,98 @@ def field_note(svg, now, index):
         p("M144 36H175 M175 54H144",accent,2,"hs-flow")
         p("M169 31L175 36L169 41 M150 49L144 54L150 59",accent,2)
     out.append('</g>')
+    # Decorative footer circuit, separated from the content and data.
+    p("M42 763H168L175 757H455 M545 757H825L832 763H958",edge,1)
+    out.append(f'<path d="M42 763H168L175 757H455 M545 757H825L832 763H958" stroke="{accent}" stroke-width="1.6" fill="none" class="hs-tracer" opacity=".65"/>')
     # Keep the original viewBox coordinate scale, extending only the lower edge.
     return svg.replace('height="610" viewBox="0 0 1000 610"', 'height="776" viewBox="0 0 1000 776"',1).replace('</svg>',"".join(out)+'</svg>',1)
+
+
+
+def motion_layer(svg, now, index):
+    """Decorative motion specific to each layout, independent of real metrics."""
+    _, _, accent, _, _ = hourly_style(now)
+    out = ['''<style><![CDATA[
+    .hs-tracer{stroke-dasharray:13 95;animation:hsTrace 7s linear infinite}
+    .hs-breathe{animation:hsBreathe 3.7s ease-in-out infinite}
+    .hs-wink{animation:hsWink 3.4s ease-in-out infinite}
+    .hs-orbit{transform-origin:0 0;animation:hsOrbit 17s linear infinite}
+    .hs-orbit-reverse{transform-origin:0 0;animation:hsOrbit 23s linear infinite reverse}
+    .hs-softscan{animation:hsScan 6.4s ease-in-out infinite}
+    @keyframes hsTrace{to{stroke-dashoffset:-108}}
+    @keyframes hsBreathe{0%,100%{opacity:.22}50%{opacity:.86}}
+    @keyframes hsWink{0%,100%{opacity:.17}35%,55%{opacity:.94}}
+    @keyframes hsOrbit{to{transform:rotate(360deg)}}
+    @keyframes hsScan{0%,100%{transform:translateY(0);opacity:.12}50%{transform:translateY(28px);opacity:.65}}
+    @media(prefers-reduced-motion:reduce){
+      .hs-tracer,.hs-breathe,.hs-wink,.hs-orbit,.hs-orbit-reverse,.hs-softscan{animation:none!important}
+    }
+    ]]></style><g aria-hidden="true" pointer-events="none">''']
+    def trace(d, delay=0, width=2, opacity=.72):
+        out.append(f'<path d="{d}" fill="none" stroke="{accent}" stroke-width="{width}" stroke-linecap="round" opacity="{opacity}" class="hs-tracer" style="animation-delay:{delay}s"/>')
+    def dot(x, y, r=2.6, delay=0, cls="hs-breathe"):
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{accent}" opacity=".65" class="{cls}" style="animation-delay:{delay}s"/>')
+    def ring(x, y, r, delay=0):
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{accent}" stroke-width="1.2" opacity=".45" class="hs-breathe" style="animation-delay:{delay}s"/>')
+    def key(x, y, w=5, h=2, delay=0):
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1" fill="{accent}" class="hs-wink" style="animation-delay:{delay}s"/>')
+    if index == 0:
+        # Typing lights across the keyboard and a rotating tower fan.
+        for i in range(12):
+            key(444+i*9, 352, 6, 2, -i*.22)
+        out.append('<g transform="translate(635 405)"><g class="hs-orbit">')
+        for a in range(0, 360, 90):
+            out.append(f'<path d="M0 -5L2 -2L0 0" transform="rotate({a})" fill="none" stroke="{accent}" stroke-width="1.4" stroke-linecap="round"/>')
+        out.append('</g></g>')
+        ring(827,422,13,-.7)
+    elif index == 1:
+        # Independent status indicators on each telemetry card (not extra metrics).
+        for i,x in enumerate((40,354,668)):
+            trace(f'M{x+205} 127H{x+267}V161', -i*1.2)
+            ring(x+248,148,10,-i*.9);dot(x+248,148,3,-i*.9)
+        trace('M62 519H463', -1.5, 1.4)
+    elif index == 2:
+        # Cursor activity and the terminal's left-hand signal rail.
+        for i in range(3):
+            dot(105+i*12,497,2.3,-i*.35,"hs-wink")
+        trace('M49 155V477', -1.5, 1.3,.55)
+        trace('M611 156H947', -2, 1.3,.55)
+    elif index == 3:
+        # Fine corner sweeps along asymmetric bento cards.
+        for i,(x,y,d) in enumerate(((573,48,'h-30v23'),(930,45,'h-28v16'),(930,167,'h-28v16'),(367,291,'h-26v18'),(930,291,'h-26v18'))):
+            trace(f'M{x} {y}{d}', -i*.9, 2.3)
+            dot(x+4,y+4,2,-i*.65)
+        trace('M443 525H941', -2, 1.2,.5)
+    elif index == 4:
+        # Animated engineering outline, with restrained registration pulses.
+        trace('M40 124V106H960V531H40V475', -2.4, 2.2)
+        for i,(x,y) in enumerate(((40,106),(960,106),(960,531),(40,531))):
+            ring(x,y,10,-i*.8)
+        trace('M525 174V505', -1.1, 1.6,.6)
+    elif index == 5:
+        # Soft highlight travelling through the editorial masthead.
+        trace('M48 28H949', -1.2, 2.4,.9)
+        trace('M48 203H953', -2.8, 1.6,.55)
+        for i in range(3):
+            dot(903+i*15,91,2.5,-i*.55)
+        trace('M477 531H950', -3.1, 1.4,.5)
+    elif index == 6:
+        # Actual revolving decorative satellites, unrelated to the language data.
+        out.append('<g transform="translate(273 321)"><g class="hs-orbit">')
+        out.append(f'<circle cx="0" cy="-207" r="4.8" fill="{accent}"/><path d="M-8 -207Q0 -211 8 -207" fill="none" stroke="{accent}" opacity=".45"/>')
+        out.append('</g><g class="hs-orbit-reverse">')
+        out.append(f'<circle cx="118" cy="0" r="3.6" fill="{accent}" opacity=".72"/>')
+        out.append('</g></g>')
+        trace('M540 317H938', -2, 1.4,.6)
+    elif index == 7:
+        # Arcade cabinet marquee and two controller signal lights.
+        for i,x in enumerate(range(48,953,28)):
+            key(x,45,7,6,-i*.13)
+        for i,x in enumerate((908,920,932)):
+            dot(x,417,2.6,-i*.43,"hs-wink")
+        trace('M51 113H949', -1.2,1.7,.65)
+    out.append('</g>')
+    return svg.replace('</svg>', ''.join(out)+'</svg>', 1)
 
 
 def render(data, now):
@@ -629,7 +721,7 @@ def render(data, now):
         svg = render_pixel(data, local).replace('<svg xmlns=', '<svg data-layout="PIXEL STUDIO" xmlns=', 1)
     else:
         svg = render_alternate(data, local, LAYOUTS[index])
-    return field_note(svg, local, index)
+    return field_note(motion_layer(svg, local, index), local, index)
 
 def main():
     p=argparse.ArgumentParser()
