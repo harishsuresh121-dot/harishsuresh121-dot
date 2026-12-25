@@ -17,15 +17,16 @@ B.Tech Information Technology student at Karpagam Institute of Technology (2028)
 - **Build:** JavaScript, React, Node.js, Express, Java, Python
 - **Data:** SQL, Oracle, Supabase
 - **Design & tools:** Figma, Git, GitHub, Docker, Vercel
+- **Certification:** DataCamp SQL Associate (December 2026)
 - **Currently learning:** SAP ABAP and full-stack development
 
 ## Featured work
 
 | Project | What it does |
 | :-- | :-- |
-| [CareerConnect](https://github.com/harishsuresh121-dot/careerconnect) | Professional networking with feed, jobs and messaging. Node.js, Express, Supabase. |
-| [BriefReady](https://github.com/Vickyy-Ft/briefready) | Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment. |
-| [Portfolio website ↗](https://harishsuresh121-dot.github.io/portfolio-/) · [Source](https://github.com/harishsuresh121-dot/portfolio-) | Personal portfolio, project case studies, technical skills and education. |
+| [CareerConnect](https://github.com/harishsuresh121-dot/careerconnect) | Professional networking with feed, jobs and messaging. Node.js, Express, Supabase. [Architecture](https://github.com/harishsuresh121-dot/careerconnect/blob/main/docs/ARCHITECTURE.md) · [Tests](https://github.com/harishsuresh121-dot/careerconnect/tree/main/tests) |
+| [BriefReady](https://github.com/Vickyy-Ft/briefready) | Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment. [Contribution record](https://github.com/Vickyy-Ft/briefready/blob/master/docs/CONTRIBUTIONS.md) |
+| [Portfolio website ↗](https://harishsuresh121-dot.github.io/portfolio-/) · [Source](https://github.com/harishsuresh121-dot/portfolio-) | Recruiter-friendly project case studies, technical skills and verified credentials. |
 
 <sub>Developer Studio • Eight original animated UI layouts, eleven color palettes and personalized project field notes rotate approximately hourly via GitHub Actions. Each layout includes a hand-drawn H/S signature and a different illustrated chapter about my projects or learning journey. The graphic uses actual public repository, language, follower and recent featured-project push data; private activity is not shown. The activity feed is limited to featured repositories. Layout and color may change even when the underlying statistics remain unchanged.</sub>
 
