@@ -1,0 +1,54 @@
+[
+  {
+    "name": "DOCVIEWER",
+    "url": "https://github.com/harishsuresh121-dot/DOCVIEWER",
+    "category": "Document productivity",
+    "summary": "Offline-first document viewer, converter and file manager with local OCR and font handling. React, Capacitor, IndexedDB.",
+    "links": [
+      [
+        "QA evidence",
+        "https://github.com/harishsuresh121-dot/DOCVIEWER/blob/1539cad4e866e206a47b930e30459bfec63b42d9/OPTIMIZATION_QA_REPORT.md"
+      ]
+    ]
+  },
+  {
+    "name": "CareerConnect",
+    "url": "https://github.com/harishsuresh121-dot/careerconnect",
+    "category": "Full-stack web app",
+    "summary": "Professional networking with feed, jobs and messaging. Node.js, Express, Supabase.",
+    "links": [
+      [
+        "Architecture",
+        "https://github.com/harishsuresh121-dot/careerconnect/blob/main/docs/ARCHITECTURE.md"
+      ],
+      [
+        "Tests",
+        "https://github.com/harishsuresh121-dot/careerconnect/tree/main/tests"
+      ]
+    ]
+  },
+  {
+    "name": "BriefReady",
+    "url": "https://github.com/Vickyy-Ft/briefready",
+    "category": "Collaborative project",
+    "summary": "Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment.",
+    "links": [
+      [
+        "Contribution record",
+        "https://github.com/Vickyy-Ft/briefready/blob/master/docs/CONTRIBUTIONS.md"
+      ]
+    ]
+  },
+  {
+    "name": "Portfolio website ↗",
+    "url": "https://harishsuresh121-dot.github.io/portfolio-/",
+    "category": "Personal website",
+    "summary": "Four recruiter-friendly case studies, technical skills and verified credentials.",
+    "links": [
+      [
+        "Source",
+        "https://github.com/harishsuresh121-dot/portfolio-"
+      ]
+    ]
+  }
+]
