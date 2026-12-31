@@ -25,19 +25,31 @@ B.Tech Information Technology student at Karpagam Institute of Technology (2028)
 
 ## Featured work
 
-<sub>Studio view: Editorial · Rotating hourly</sub>
+<sub>Studio view: Blueprint · Rotating hourly</sub>
 
-### In focus: [DOCVIEWER](https://github.com/harishsuresh121-dot/DOCVIEWER)
+### 01 · [DOCVIEWER](https://github.com/harishsuresh121-dot/DOCVIEWER)
 
-Offline-first document viewer, converter and file manager with local OCR and font handling. React, Capacitor, IndexedDB.
+**Scope:** Document productivity  
+**Implementation:** Offline-first document viewer, converter and file manager with local OCR and font handling. React, Capacitor, IndexedDB.  
+**Explore:** [QA evidence](https://github.com/harishsuresh121-dot/DOCVIEWER/blob/1539cad4e866e206a47b930e30459bfec63b42d9/OPTIMIZATION_QA_REPORT.md)
 
-[QA evidence](https://github.com/harishsuresh121-dot/DOCVIEWER/blob/1539cad4e866e206a47b930e30459bfec63b42d9/OPTIMIZATION_QA_REPORT.md)
+### 02 · [CareerConnect](https://github.com/harishsuresh121-dot/careerconnect)
 
-### More selected work
+**Scope:** Full-stack web app  
+**Implementation:** Professional networking with feed, jobs and messaging. Node.js, Express, Supabase.  
+**Explore:** [Architecture](https://github.com/harishsuresh121-dot/careerconnect/blob/main/docs/ARCHITECTURE.md) · [Tests](https://github.com/harishsuresh121-dot/careerconnect/tree/main/tests)
 
-- **[CareerConnect](https://github.com/harishsuresh121-dot/careerconnect)** — Professional networking with feed, jobs and messaging. Node.js, Express, Supabase. [Architecture](https://github.com/harishsuresh121-dot/careerconnect/blob/main/docs/ARCHITECTURE.md) · [Tests](https://github.com/harishsuresh121-dot/careerconnect/tree/main/tests)
-- **[BriefReady](https://github.com/Vickyy-Ft/briefready)** — Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment. [Contribution record](https://github.com/Vickyy-Ft/briefready/blob/master/docs/CONTRIBUTIONS.md)
-- **[Portfolio website ↗](https://harishsuresh121-dot.github.io/portfolio-/)** — Four recruiter-friendly case studies, technical skills and verified credentials. [Source](https://github.com/harishsuresh121-dot/portfolio-)
+### 03 · [BriefReady](https://github.com/Vickyy-Ft/briefready)
+
+**Scope:** Collaborative project  
+**Implementation:** Converts client requests into structured project briefs. I contributed serverless APIs, validation, share storage and deployment.  
+**Explore:** [Contribution record](https://github.com/Vickyy-Ft/briefready/blob/master/docs/CONTRIBUTIONS.md)
+
+### 04 · [Portfolio website ↗](https://harishsuresh121-dot.github.io/portfolio-/)
+
+**Scope:** Personal website  
+**Implementation:** Four recruiter-friendly case studies, technical skills and verified credentials.  
+**Explore:** [Source](https://github.com/harishsuresh121-dot/portfolio-)
 
 <!-- PROFILE:PROJECTS:END -->
 
